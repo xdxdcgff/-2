@@ -26,7 +26,7 @@ Static Thai restaurant site with Firebase Authentication and Cloud Firestore.
    firebase deploy --only firestore:rules
    ```
 
-6. Serve the site over HTTP, such as with VS Code Live Server or Firebase Hosting. Do not open it using `file://`.
+6. Deploy the site to Firebase Hosting with `firebase deploy --only hosting`, or serve it over HTTP with VS Code Live Server. Do not open it using `file://`.
 7. Register a customer account at `auth.html`.
 8. To grant staff access, create `users/{uid}` in Firestore using the account's Authentication UID and set `role` to `admin` or `staff`. New registrations can only create their own `customer` profile.
 9. Create table documents in the `tables` collection. For example:
