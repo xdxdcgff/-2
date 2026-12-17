@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#211a15">
+  <title>บัญชีสมาชิก | Foodie House</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/booking.css">
+  <script type="module" src="js/auth.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">F</span>Foodie House</a>
+    <nav aria-label="เมนูหลัก"><a href="index.html">หน้าแรก</a><a href="booking.html">จองโต๊ะ</a></nav>
+  </header>
+
+  <main class="booking-main">
+    <section class="booking-box" aria-labelledby="account-title">
+      <span class="booking-eyebrow">MEMBER ACCOUNT</span>
+      <h1 id="account-title">บัญชี Foodie House</h1>
+      <div class="account-tabs" role="group" aria-label="เลือกการทำรายการ">
+        <button type="button" class="account-tab is-active" data-mode="login">เข้าสู่ระบบ</button>
+        <button type="button" class="account-tab" data-mode="register">สมัครสมาชิก</button>
+      </div>
+      <form id="authForm">
+        <label id="nameWrap" for="displayName" hidden>ชื่อที่แสดง
+          <input id="displayName" name="displayName" type="text" autocomplete="name" maxlength="80">
+        </label>
+        <label for="email">อีเมล
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </label>
+        <label for="password">รหัสผ่าน
+          <input id="password" name="password" type="password" minlength="6" autocomplete="current-password" required>
+        </label>
+        <button class="btn" id="authSubmit" type="submit">เข้าสู่ระบบ</button>
+        <p id="authMessage" class="booking-message" role="status" aria-live="polite"></p>
+      </form>
+      <button class="account-logout" id="logoutBtn" type="button" hidden>ออกจากระบบ</button>
+    </section>
+  </main>
+
+  <footer class="admin-footer"><small>© 2026 Foodie House</small></footer>
+</body>
+</html>

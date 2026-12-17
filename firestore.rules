@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+            return request.auth != null; }
+          function userPath() {
+            return /databases/$(database)/documents/users/$(request.auth.uid);
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /tables/{tableId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasAll(['tableName', 'capacity', 'type'])
+        && request.resource.data.keys().hasOnly(['tableName', 'capacity', 'type'])
+            return signedIn() && exists(userPath()) && get(userPath()).data.role in ['admin', 'staff'];
+        && request.resource.data.capacity is int
+        && request.resource.data.capacity >= 1
+        && request.resource.data.type is string;
+      allow delete: if isAdmin();
+    }
+
+    match /bookings/{bookingId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'customerName', 'phone', 'date', 'time', 'guests', 'tableId', 'totalPrice', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'customerName', 'phone', 'date', 'time', 'guests', 'tableId', 'totalPrice', 'status', 'createdAt'
+        ])
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() > 0
+        && request.resource.data.customerName.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 8
+        && request.resource.data.phone.size() <= 20
+        && request.resource.data.date is string
+        && request.resource.data.date.size() == 10
+        && request.resource.data.time is string
+        && request.resource.data.time.size() == 5
+        && request.resource.data.guests is int
+        && request.resource.data.guests in [2, 4, 6, 8]
+        && request.resource.data.tableId is string
+        && request.resource.data.tableId in ['T01', 'T02', 'T03', 'T04']
+        && request.resource.data.totalPrice == request.resource.data.guests * 300
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/reservationSlots/$(request.resource.data.date + '_' + request.resource.data.time + '_' + request.resource.data.tableId))
+        && getAfter(/databases/$(database)/documents/reservationSlots/$(request.resource.data.date + '_' + request.resource.data.time + '_' + request.resource.data.tableId)).data.bookingId == bookingId
+        && getAfter(/databases/$(database)/documents/reservationSlots/$(request.resource.data.date + '_' + request.resource.data.time + '_' + request.resource.data.tableId)).data.status == 'booked';
+    }
+
+    match /reservationSlots/{slotId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (
+        signedIn()
+        && request.resource.data.keys().hasAll(['date', 'time', 'tableId', 'status', 'bookingId'])
+        && request.resource.data.keys().hasOnly(['date', 'time', 'tableId', 'status', 'bookingId'])
+        && request.resource.data.date is string
+        && request.resource.data.time is string
+        && request.resource.data.tableId is string
+        && request.resource.data.bookingId is string
+        && request.resource.data.status == 'booked'
+        && slotId == request.resource.data.date + '_' + request.resource.data.time + '_' + request.resource.data.tableId
+        && (!exists(/databases/$(database)/documents/reservationSlots/$(slotId)) || resource.data.status != 'booked')
+        && existsAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId))
+        && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.date == request.resource.data.date
+        && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.time == request.resource.data.time
+        && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.tableId == request.resource.data.tableId
+        && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.status == 'pending'
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /promotions/{promotionId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasAll(['role'])
+        && request.resource.data.keys().hasOnly(['role'])
+        && request.resource.data.role in ['admin', 'staff', 'customer'];
+      allow delete: if isAdmin();
+    }
+  }
+}
